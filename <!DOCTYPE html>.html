@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Oslo → Stockholm Live Tracker</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/gpx.min.js"></script>
+</head>
+<body>
+  <h2>Oslo → Stockholm Live Tracker</h2>
+  <div id="map" style="width: 100%; height: 600px;"></div>
+
+  <script>
+    // 1. Sett opp kart
+    var map = L.map('map').setView([59.9139, 10.7522], 6); // Oslo som startpunkt
+
+    // 2. Legg til kartlag (OpenStreetMap)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // 3. Last inn GPX-rute
+    new L.GPX('rute.gpx', {
+      async: true,
+      marker_options: {
+        startIconUrl: 'https://leafletjs.com/examples/custom-icons/leaf-green.png',
+        endIconUrl: 'https://leafletjs.com/examples/custom-icons/leaf-red.png',
+        shadowUrl: 'https://leafletjs.com/examples/custom-icons/leaf-shadow.png'
+      }
+    }).on('loaded', function(e) {
+      map.fitBounds(e.target.getBounds());
+    }).addTo(map);
+
+    // 4. Live-posisjon markør
+    var marker = L.marker([59.9139, 10.7522]).addTo(map); // startposisjon
+
+    // Funksjon for å oppdatere posisjon (fra GPS eller API)
+    function updatePosition(lat, lon) {
+      marker.setLatLng([lat, lon]);
+      map.panTo([lat, lon]);
+    }
+
+    // Eksempel: simuler posisjon langs ruten (fjern når du har GPS)
+    var coords = [
+      [59.9139, 10.7522],
+      [60.39299, 5.32415],
+      [61.5240, 15.0],
+      [59.3293, 18.0686]
+    ];
+    var i = 0;
+    setInterval(function() {
+      if(i < coords.length){
+        updatePosition(coords[i][0], coords[i][1]);
+        i++;
+      }
+    }, 5000);
+  </script>
+</body>
+</html>
